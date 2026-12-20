@@ -578,9 +578,7 @@
   <div class="bg-orb orb-2"></div>
   <div class="bg-orb orb-3"></div>
 
-  <audio id="bgMusic" loop preload="auto">
-    <source src="src/dar-ka-name-suna-govind.mp3" type="audio/mpeg">
-  </audio>
+  <div id="bgMusic" aria-hidden="true" style="position:fixed;width:1px;height:1px;left:-10px;bottom:0;opacity:0;pointer-events:none;"></div>
 
   <!-- BIRTHDAY WELCOME -->
   <div id="welcome">
@@ -820,6 +818,7 @@
 
   <div class="toast" id="toast">Link copied!</div>
 
+  <script src="https://www.youtube.com/iframe_api"></script>
   <script>
     /* ===== Particle background ===== */
     (function () {
@@ -883,9 +882,22 @@
     });
 
     /* ===== Music ===== */
-    const bgMusic = document.getElementById('bgMusic');
+    let bgMusic = null;
     let isMusicPlaying = false;
-    bgMusic.volume = 0.4;
+
+    function onYouTubeIframeAPIReady() {
+      bgMusic = new YT.Player('bgMusic', {
+        videoId: 'YZAFd9o3RYQ',
+        playerVars: { autoplay: 0, controls: 0, disablekb: 1, fs: 0, playsinline: 1, rel: 0 },
+        events: {
+          onReady: (event) => event.target.setVolume(40),
+          onStateChange: (event) => {
+            isMusicPlaying = event.data === YT.PlayerState.PLAYING;
+            updateMusicUI();
+          }
+        }
+      });
+    }
 
     function updateMusicUI() {
       const welcomeBtn = document.getElementById('welcomeMusicBtn');
@@ -906,15 +918,12 @@
     }
 
     function toggleMusic() {
-      if (isMusicPlaying) {
-        bgMusic.pause();
-        isMusicPlaying = false;
-      } else {
-        bgMusic.play().then(() => { isMusicPlaying = true; }).catch(() => {
-          showToast('Music play nahi hua — page refresh karke try karo');
-        });
+      if (!bgMusic || typeof bgMusic.playVideo !== 'function') {
+        showToast('Music is loading — please try again');
+        return;
       }
-      updateMusicUI();
+      if (isMusicPlaying) bgMusic.pauseVideo();
+      else bgMusic.playVideo();
     }
 
     function openDoor() {
@@ -923,8 +932,8 @@
         document.getElementById('app').classList.add('show');
         bumpViews();
         launchBirthdayConfetti();
-        if (!isMusicPlaying) {
-          bgMusic.play().then(() => { isMusicPlaying = true; updateMusicUI(); }).catch(() => {});
+        if (!isMusicPlaying && bgMusic && typeof bgMusic.playVideo === 'function') {
+          bgMusic.playVideo();
         }
       }, 450);
     }
