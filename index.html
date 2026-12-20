@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GOVIND | Developer Portfolio</title>
-  <meta name="description" content="Telegram Bot Developer | Python | Pyrogram — GOVIND-BOTS" />
+  <title>Happy Birthday Govind | GOVIND-BOTS</title>
+  <meta name="description" content="A birthday celebration for Govind — GOVIND-BOTS" />
   <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/179/179309.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -547,6 +547,28 @@
       text-align: center; padding: 24px; color: var(--muted); font-size: 0.82rem;
       border-top: 1px solid var(--border); position: relative; z-index: 1;
     }
+
+    /* ===== Birthday welcome screen ===== */
+    .birthday-welcome { max-width: 760px; }
+    .birthday-date {
+      display: inline-flex; align-items: center; gap: 9px; margin-bottom: 22px;
+      padding: 9px 17px; border: 1px solid rgba(255,255,255,.24);
+      border-radius: 999px; color: #fbcfe8; background: rgba(255,255,255,.07);
+      letter-spacing: 2px; font-size: .72rem; font-weight: 700;
+    }
+    .birthday-cake { font-size: 5rem; filter: drop-shadow(0 0 28px rgba(251,146,60,.65)); }
+    .birthday-welcome .welcome-title { line-height: 1.22; text-shadow: 0 0 35px rgba(236,72,153,.22); }
+    .birthday-welcome .welcome-sub { margin-bottom: 12px; }
+    .birthday-welcome .welcome-quote { line-height: 1.9; max-width: 560px; margin-left: auto; margin-right: auto; }
+    .birthday-orbit { font-size: 1.65rem; letter-spacing: 12px; margin: -7px 0 22px; animation: floatY 3s ease-in-out infinite; }
+    .birthday-orbit span { display: inline-block; animation: heartBeat 1.8s ease-in-out infinite; }
+    .birthday-footnote { margin-top: 23px; color: #a78bfa; font-size: .68rem; letter-spacing: 4px; font-weight: 700; }
+    @media (max-width: 480px) {
+      .birthday-date { font-size: .62rem; letter-spacing: 1px; }
+      .birthday-cake { font-size: 4rem; }
+      .birthday-welcome .welcome-quote { font-size: .9rem; }
+      .birthday-orbit { letter-spacing: 6px; }
+    }
   </style>
 </head>
 <body>
@@ -560,23 +582,26 @@
     <source src="src/dar-ka-name-suna-govind.mp3" type="audio/mpeg">
   </audio>
 
-  <!-- WELCOME -->
+  <!-- BIRTHDAY WELCOME -->
   <div id="welcome">
     <div class="welcome-ring"></div>
     <div class="welcome-ring r2"></div>
     <div class="welcome-ring r3"></div>
-    <div class="welcome-inner">
-      <div class="pulse-heart">❤️</div>
-      <h1 class="welcome-title">Welcome to<br>Govind's World</h1>
-      <p class="welcome-sub">Developer • Creator • Dreamer</p>
-      <p class="welcome-quote">"Code se duniya badalte hain"</p>
+    <div class="welcome-inner birthday-welcome">
+      <div class="birthday-date"><i class="fas fa-calendar-star"></i> 20 DECEMBER · SPECIAL DAY</div>
+      <div class="pulse-heart birthday-cake">🎂</div>
+      <p class="welcome-sub">A little celebration for</p>
+      <h1 class="welcome-title">HAPPY<br>BIRTHDAY GOVIND!</h1>
+      <p class="welcome-quote">Another year. New dreams. Bigger goals.<br>May this year bring happiness, growth &amp; unforgettable moments. ✨</p>
+      <div class="birthday-orbit">🎈 <span>🎉</span> ✨ <span>🎁</span> 🎈</div>
       <button class="btn-door" onclick="openDoor()">
-        <i class="fas fa-door-open"></i>&nbsp; Open the Door
+        <i class="fas fa-gift"></i>&nbsp; Open Birthday Surprise
       </button>
       <br>
       <button class="music-pill" id="welcomeMusicBtn" onclick="toggleMusic()">
-        <i class="fas fa-music"></i> <span id="welcomeMusicText">Music On</span>
+        <i class="fas fa-music"></i> <span id="welcomeMusicText">Play Celebration Music</span>
       </button>
+      <p class="birthday-footnote">MADE WITH ❤️ FOR GOVIND</p>
     </div>
   </div>
 
@@ -897,10 +922,28 @@
       setTimeout(() => {
         document.getElementById('app').classList.add('show');
         bumpViews();
+        launchBirthdayConfetti();
         if (!isMusicPlaying) {
           bgMusic.play().then(() => { isMusicPlaying = true; updateMusicUI(); }).catch(() => {});
         }
       }, 450);
+    }
+
+    function launchBirthdayConfetti() {
+      const symbols = ['🎉', '✨', '🎈', '💜', '🎂', '🎊'];
+      for (let i = 0; i < 34; i++) {
+        const piece = document.createElement('span');
+        piece.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        piece.style.cssText = 'position:fixed;z-index:9998;top:-40px;left:' + (Math.random() * 100) +
+          'vw;font-size:' + (18 + Math.random() * 18) + 'px;pointer-events:none;transition:transform 3.2s ease-in,opacity 3.2s ease-in;';
+        document.body.appendChild(piece);
+        requestAnimationFrame(() => {
+          piece.style.transform = 'translateY(' + (window.innerHeight + 100) + 'px) rotate(' +
+            (Math.random() * 720 - 360) + 'deg)';
+          piece.style.opacity = '0';
+        });
+        setTimeout(() => piece.remove(), 3400);
+      }
     }
 
     /* ===== Theme ===== */
