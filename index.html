@@ -569,6 +569,31 @@
       .birthday-welcome .welcome-quote { font-size: .9rem; }
       .birthday-orbit { letter-spacing: 6px; }
     }
+
+    /* ===== Geometric interaction effects ===== */
+    .geometry-burst {
+      position: fixed; z-index: 5000; width: 1px; height: 1px;
+      pointer-events: none; contain: layout style;
+    }
+    .geometry-burst span {
+      position: absolute; left: 0; top: 0; display: block;
+      border: 1.5px solid rgba(192,132,252,.9);
+      box-shadow: 0 0 14px rgba(168,85,247,.35);
+      animation: geometryPop 850ms cubic-bezier(.16,.8,.3,1) forwards;
+    }
+    .geometry-burst .geo-ring { width: 42px; height: 42px; margin: -21px; border-radius: 50%; }
+    .geometry-burst .geo-square { width: 24px; height: 24px; margin: -12px; border-color: rgba(34,211,238,.9); }
+    .geometry-burst .geo-diamond { width: 15px; height: 15px; margin: -7px; border-color: rgba(244,114,182,.95); transform: rotate(45deg); }
+    .geometry-burst .geo-line { width: 48px; height: 1px; margin-left: -24px; border: 0; background: linear-gradient(90deg,transparent,#c084fc,transparent); }
+    .geometry-burst .geo-dot { width: 5px; height: 5px; margin: -2px; border: 0; border-radius: 50%; background: #67e8f9; }
+    @keyframes geometryPop {
+      0% { opacity: 0; transform: translate(0,0) scale(.25) rotate(0deg); }
+      18% { opacity: .95; }
+      100% { opacity: 0; transform: translate(var(--gx),var(--gy)) scale(1.25) rotate(135deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .geometry-burst span { animation-duration: 1ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -880,6 +905,56 @@
       glow.style.left = e.clientX + 'px';
       glow.style.top = e.clientY + 'px';
     });
+
+    /* ===== Geometric scroll + click motion ===== */
+    const geometryColors = ['#c084fc', '#22d3ee', '#f472b6'];
+    function launchGeometryBurst(x, y, scale = 1) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const burst = document.createElement('div');
+      burst.className = 'geometry-burst';
+      burst.style.left = x + 'px';
+      burst.style.top = y + 'px';
+      const pieces = [
+        ['geo-ring', -42, -12], ['geo-square', 38, -30],
+        ['geo-diamond', -28, 42], ['geo-line', 10, 52], ['geo-dot', 52, 18]
+      ];
+      pieces.forEach(([kind, dx, dy], index) => {
+        const piece = document.createElement('span');
+        piece.className = kind;
+        piece.style.setProperty('--gx', (dx * scale) + 'px');
+        piece.style.setProperty('--gy', (dy * scale) + 'px');
+        piece.style.animationDelay = (index * 35) + 'ms';
+        burst.appendChild(piece);
+      });
+      document.body.appendChild(burst);
+      setTimeout(() => burst.remove(), 1100);
+    }
+
+    let lastGeometryScroll = 0;
+    let geometryScrollTick = false;
+    window.addEventListener('scroll', () => {
+      if (geometryScrollTick) return;
+      geometryScrollTick = true;
+      requestAnimationFrame(() => {
+        const now = Date.now();
+        if (now - lastGeometryScroll > 520) {
+          launchGeometryBurst(window.innerWidth * .5, window.innerHeight * .72, .72);
+          lastGeometryScroll = now;
+        }
+        geometryScrollTick = false;
+      });
+    }, { passive: true });
+
+    document.addEventListener('click', (event) => {
+      const target = event.target.closest('button, a, .engage-item, .project, .about-card, .skill');
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      launchGeometryBurst(
+        Math.min(window.innerWidth - 18, Math.max(18, event.clientX || rect.left + rect.width / 2)),
+        Math.min(window.innerHeight - 18, Math.max(18, event.clientY || rect.top + rect.height / 2)),
+        .85
+      );
+    }, true);
 
     /* ===== Music ===== */
     let bgMusic = null;
